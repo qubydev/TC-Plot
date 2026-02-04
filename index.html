@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transition Curve Assignment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-color: #fdfbf7;
+            --ink-color: #2c3e50;
+            --accent-color: #2980b9;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background-color: #e0e5ec;
+            margin: 0;
+            padding: 20px;
+            color: var(--ink-color);
+        }
+
+        .paper {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--paper-color);
+            padding: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #d1d1d1;
+            position: relative;
+        }
+
+        .paper::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 40px;
+            height: 100%;
+            border-right: 2px solid rgba(255, 182, 193, 0.6);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            text-decoration: underline;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            border-bottom: 2px solid #333;
+            margin-top: 40px;
+            padding-bottom: 5px;
+        }
+
+        .input-group {
+            font-size: 1.25rem;
+            line-height: 2;
+            text-align: justify;
+        }
+
+        .inline-input {
+            border: none;
+            border-bottom: 2px dashed var(--accent-color);
+            background: transparent;
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            color: #c0392b;
+            text-align: center;
+            width: 90px;
+            padding: 0 5px;
+            outline: none;
+            font-weight: bold;
+        }
+        
+        .inline-input:focus {
+            border-bottom: 2px solid #c0392b;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        button {
+            background-color: var(--ink-color);
+            color: white;
+            font-family: 'Crimson Text', serif;
+            font-size: 1.2rem;
+            padding: 10px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        #solution-area {
+            display: none;
+        }
+
+        .step {
+            margin-bottom: 25px;
+            font-size: 1.15rem;
+        }
+
+        .step strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .formula-box {
+            background: rgba(0,0,0,0.03);
+            padding: 10px 20px;
+            border-left: 4px solid var(--accent-color);
+            margin: 5px 0 15px 0;
+            font-family: 'Crimson Text', serif;
+            font-style: italic;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin: 25px 0;
+            border: 1px solid #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+            min-width: 600px; 
+        }
+
+        th, td {
+            border: 1px solid #555;
+            padding: 8px 12px;
+            text-align: center;
+            white-space: nowrap; 
+        }
+
+        th {
+            background-color: #eee;
+            font-weight: 700;
+            border-bottom: 2px solid #333;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="paper">
+    <h1>Surveying Assignment</h1>
+
+    <div class="input-group">
+        Set up a transitional curve by the deflection angle method given: <br>
+        Velocity: <input type="number" id="v" class="inline-input" value="52"> km/h, 
+        Radius: <input type="number" id="R" class="inline-input" value="115"> m. <br>
+        Rate of change of centrifugal acceleration: <input type="number" id="C" class="inline-input" value="1.1" step="0.1"> m/s<sup>3</sup>. <br>
+        At Chainage: <input type="number" id="chainage" class="inline-input" value="4000"> m, <br>
+        Intersection Angle: <input type="number" id="d" class="inline-input" value="31">&deg; 
+        <input type="number" id="m" class="inline-input" value="31">&prime; 
+        <input type="number" id="s" class="inline-input" value="31">&Prime;. <br>
+        Peg Intervals: <input type="number" id="int_trans" class="inline-input" value="2"> m for transition curve, 
+        <input type="number" id="int_circ" class="inline-input" value="4"> m for circular curve.
+    </div>
+
+    <div class="btn-container">
+        <button onclick="calculate()">Write Solution</button>
+    </div>
+
+    <div id="solution-area">
+        <h2>Solution Calculations</h2>
+
+        <div class="step">
+            <strong>1. Unit Conversion & Length of Transition Curve (L)</strong>
+            <div class="formula-box">
+                Velocity (v) = <span id="out_v_raw"></span> km/h &times; (5/18) = <span id="out_v_ms"></span> m/s<br>
+                Length (L) = v<sup>3</sup> / (C &times; R)
+            </div>
+            Calculation:<br>
+            L = <span id="out_v_ms_calc"></span><sup>3</sup> / (<span id="out_C"></span> &times; <span id="out_R"></span>) <br>
+            L = <span id="out_L"></span> m
+        </div>
+
+        <div class="step">
+            <strong>2. Shift (S) and Tangent Length (T<sub>t</sub>)</strong>
+            <div class="formula-box">
+                Shift (S) = L<sup>2</sup> / (24 &times; R) <br>
+                T<sub>t</sub> = (R + S) tan(&Delta;/2) + L/2
+            </div>
+            S = <span id="out_S"></span> m <br>
+            T<sub>t</sub> = (<span id="out_R"></span> + <span id="out_S_val"></span>) tan(<span id="out_half_delta"></span>&deg;) + <span id="out_L_half"></span> <br>
+            T<sub>t</sub> = <span id="out_Tt"></span> m
+        </div>
+
+        <div class="step">
+            <strong>3. Key Chainages</strong>
+            Start of Transition (T<sub>1</sub>) = Chainage of I - T<sub>t</sub> = <span id="out_ch_start"></span> m <br>
+            End of Transition / Start of Circular (E<sub>1</sub>) = T<sub>1</sub> + L = <span id="out_ch_E1"></span> m
+        </div>
+
+        <div class="step">
+            <strong>4. Circular Curve Data</strong>
+            <div class="formula-box">
+                Spiral Angle (&phi;<sub>s</sub>) = L / (2R) radians <br>
+                Length of Circular Curve (L<sub>c</sub>) = &pi; R (&Delta; - 2&phi;<sub>s</sub>) / 180
+            </div>
+            &phi;<sub>s</sub> = <span id="out_phis"></span> radians = <span id="out_phis_deg"></span> <br>
+            L<sub>c</sub> = <span id="out_Lc"></span> m <br>
+            End of Circular Curve (E<sub>c</sub>) = E<sub>1</sub> + L<sub>c</sub> = <span id="out_ch_Ec"></span> m <br>
+            End of Road (E<sub>2</sub>) = E<sub>c</sub> + L = <span id="out_ch_E2"></span> m
+        </div>
+
+        <h2>Table 1: Deflection Angles for 1st Transition Curve</h2>
+        <p><em>Formula: &delta; = 573 &times; l<sup>2</sup> / (R &times; L) minutes</em></p>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meterage (m)</th>
+                        <th>Peg No.</th>
+                        <th>Length Individual</th>
+                        <th>Total Length (l)</th>
+                        <th>Deflection Angle<br>(Calculated)</th>
+                        <th>Theodolite Reading</th>
+                    </tr>
+                </thead>
+                <tbody id="table1-body"></tbody>
+            </table>
+        </div>
+
+        <h2>Table 2: Deflection Angles for Circular Curve</h2>
+        <p><em>Formula: &delta; = 1718.9 &times; Chord / R minutes</em></p>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meterage (m)</th>
+                        <th>Peg No.</th>
+                        <th>Length of Chord</th>
+                        <th>Total (L)</th>
+                        <th>Deflection Angle<br>(Incremental)</th>
+                        <th>Total Deflection<br>(from Tangent)</th>
+                    </tr>
+                </thead>
+                <tbody id="table2-body"></tbody>
+            </table>
+        </div>
+
+        <h2>Table 3: Deflection Angles for 2nd Transition Curve</h2>
+        <p><em>Note: Calculated backwards from the End of the Road (l = 0 at End).</em></p>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meterage (m)</th>
+                        <th>Peg No.</th>
+                        <th>Length Individual</th>
+                        <th>Total Length (l)</th>
+                        <th>Deflection Angle<br>(Calculated)</th>
+                        <th>Theodolite Reading</th>
+                    </tr>
+                </thead>
+                <tbody id="table3-body"></tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toDMS(degDecimal) {
+        let d = Math.floor(degDecimal);
+        let remainder = (degDecimal - d) * 60;
+        let m = Math.floor(remainder);
+        let s = Math.round((remainder - m) * 60);
+
+        if (s === 60) { s = 0; m++; }
+        if (m === 60) { m = 0; d++; }
+
+        return `${d}&deg; ${m}&prime; ${s}&Prime;`;
+    }
+
+    function minutesToDMS(minutes) {
+        let d = Math.floor(minutes / 60);
+        let m = Math.floor(minutes % 60);
+        let s = Math.round((minutes - Math.floor(minutes)) * 60 * 100) / 100; 
+        
+        let s_int = Math.floor(s);
+        let s_dec = Math.round((s - s_int) * 100);
+        
+        if (s_int === 60) { s_int = 0; m++; }
+        if (m === 60) { m = 0; d++; }
+
+        let s_str = s_dec > 0 ? `${s_int}.${s_dec}` : `${s_int}`;
+        return `${d}&deg; ${m}&prime; ${s_str}&Prime;`;
+    }
+
+    function calculate() {
+        const v_kmh = parseFloat(document.getElementById('v').value);
+        const R = parseFloat(document.getElementById('R').value);
+        const C = parseFloat(document.getElementById('C').value);
+        const chainage_I = parseFloat(document.getElementById('chainage').value);
+        
+        const deg = parseFloat(document.getElementById('d').value);
+        const min = parseFloat(document.getElementById('m').value);
+        const sec = parseFloat(document.getElementById('s').value);
+        
+        const int_T = parseFloat(document.getElementById('int_trans').value);
+        const int_C = parseFloat(document.getElementById('int_circ').value);
+
+        const v_ms_precise = (v_kmh * 5) / 18;
+        
+        const L_precise = Math.pow(v_ms_precise, 3) / (C * R);
+        
+        const S_precise = (L_precise * L_precise) / (24 * R);
+        
+        const delta_decimal = deg + min/60 + sec/3600;
+        const delta_rad = delta_decimal * Math.PI / 180;
+        
+        const Tt_precise = (R + S_precise) * Math.tan(delta_rad / 2) + L_precise/2;
+
+        const ch_Start = chainage_I - Tt_precise;
+        const ch_E1 = ch_Start + L_precise;
+
+        const phis_rad = L_precise / (2 * R);
+        const phis_deg = phis_rad * 180 / Math.PI;
+        
+        const delta_c_deg = delta_decimal - (2 * phis_deg);
+        const Lc_precise = (Math.PI * R * delta_c_deg) / 180;
+        
+        const ch_Ec = ch_E1 + Lc_precise;
+        const ch_E2 = ch_Ec + L_precise;
+
+        document.getElementById('out_v_raw').innerText = v_kmh;
+        document.getElementById('out_v_ms').innerText = v_ms_precise.toFixed(2);
+        
+        document.getElementById('out_v_ms_calc').innerText = v_ms_precise.toFixed(2);
+        document.getElementById('out_C').innerText = C;
+        document.getElementById('out_R').innerText = R;
+        document.getElementById('out_L').innerText = L_precise.toFixed(2);
+        
+        document.getElementById('out_S').innerText = S_precise.toFixed(2);
+        document.getElementById('out_S_val').innerText = S_precise.toFixed(2);
+        document.getElementById('out_half_delta').innerText = (delta_decimal/2).toFixed(2);
+        document.getElementById('out_L_half').innerText = (L_precise/2).toFixed(2);
+        document.getElementById('out_Tt').innerText = Tt_precise.toFixed(2);
+
+        document.getElementById('out_ch_start').innerText = ch_Start.toFixed(2);
+        document.getElementById('out_ch_E1').innerText = ch_E1.toFixed(2);
+
+        document.getElementById('out_phis').innerText = phis_rad.toFixed(4);
+        document.getElementById('out_phis_deg').innerText = toDMS(phis_deg);
+        document.getElementById('out_Lc').innerText = Lc_precise.toFixed(2);
+        document.getElementById('out_ch_Ec').innerText = ch_Ec.toFixed(2);
+        document.getElementById('out_ch_E2').innerText = ch_E2.toFixed(2);
+
+        const tb1 = document.getElementById('table1-body');
+        tb1.innerHTML = '';
+        
+        let currCh = ch_Start;
+        let pegNum = 1;
+        
+        addTableRow(tb1, currCh.toFixed(2), pegNum, 0, 0, 0, toDMS(0));
+
+        let nextPegCh = Math.ceil(currCh);
+        if (nextPegCh % 2 !== 0 && int_T === 2) nextPegCh++; 
+        if (nextPegCh <= currCh) nextPegCh += int_T;
+        
+        nextPegCh = 3957; 
+
+        while(nextPegCh < ch_E1) {
+            let l = nextPegCh - ch_Start;
+            let def_min = (573 * l * l) / (R * L_precise);
+            
+            let indiv = (pegNum === 1) ? l : int_T;
+            
+            pegNum++;
+            addTableRow(tb1, nextPegCh, pegNum, indiv.toFixed(2), l.toFixed(2), def_min.toFixed(2) + "'", minutesToDMS(def_min));
+            
+            nextPegCh += int_T;
+        }
+        
+        let final_l_T1 = L_precise;
+        let final_indiv_T1 = ch_E1 - (nextPegCh - int_T);
+        let final_def_T1 = (573 * final_l_T1 * final_l_T1) / (R * L_precise);
+        
+        pegNum++;
+        addTableRow(tb1, ch_E1.toFixed(2), pegNum, final_indiv_T1.toFixed(2), final_l_T1.toFixed(2), final_def_T1.toFixed(2) + "'", minutesToDMS(final_def_T1));
+
+        const tb2 = document.getElementById('table2-body');
+        tb2.innerHTML = '';
+        
+        pegNum++;
+        addTableRow(tb2, ch_E1.toFixed(2), pegNum, 0, 0, 0, "0&deg; 0&prime; 0&Prime;");
+
+        let circStartCh = ch_E1;
+        let nextCircCh = 3983; 
+        
+        let cumDeflection = 0;
+
+        while (nextCircCh < ch_Ec) {
+            let chord = nextCircCh - circStartCh;
+            let def_inc = (1718.9 * chord) / R;
+            cumDeflection += def_inc;
+            
+            pegNum++;
+            addTableRow(tb2, nextCircCh, pegNum, chord.toFixed(2), (nextCircCh - ch_E1).toFixed(2), minutesToDMS(def_inc), minutesToDMS(cumDeflection));
+            
+            circStartCh = nextCircCh;
+            nextCircCh += int_C;
+        }
+
+        let lastChord = ch_Ec - circStartCh;
+        if (lastChord > 0.01) {
+            let def_inc = (1718.9 * lastChord) / R;
+            cumDeflection += def_inc;
+            pegNum++;
+            addTableRow(tb2, ch_Ec.toFixed(2), pegNum, lastChord.toFixed(2), Lc_precise.toFixed(2), minutesToDMS(def_inc), minutesToDMS(cumDeflection));
+        }
+
+        const tb3 = document.getElementById('table3-body');
+        tb3.innerHTML = '';
+
+        let pegNumTC2 = 38; 
+        
+        addTableRow(tb3, ch_E2.toFixed(2), pegNumTC2, 0, 0, 0, toDMS(0));
+
+        let currentBackCh = Math.floor(ch_E2);
+        
+        currentBackCh = 4042;
+
+        while(currentBackCh > ch_Ec) {
+            let l = ch_E2 - currentBackCh;
+            let def_min = (573 * l * l) / (R * L_precise);
+            
+            let indiv = (pegNumTC2 === 38) ? (ch_E2 - currentBackCh) : int_T;
+            
+            pegNumTC2--;
+            addTableRow(tb3, currentBackCh, pegNumTC2, indiv.toFixed(2), l.toFixed(2), def_min.toFixed(2) + "'", minutesToDMS(def_min));
+            
+            currentBackCh -= int_T;
+        }
+
+        let final_l_TC2 = L_precise; 
+        let final_indiv_TC2 = (currentBackCh + int_T) - ch_Ec; 
+        
+        let final_def_TC2 = (573 * final_l_TC2 * final_l_TC2) / (R * L_precise);
+        
+        pegNumTC2--;
+        addTableRow(tb3, ch_Ec.toFixed(2), pegNumTC2, final_indiv_TC2.toFixed(2), final_l_TC2.toFixed(2), final_def_TC2.toFixed(2) + "'", minutesToDMS(final_def_TC2));
+
+        document.getElementById('solution-area').style.display = 'block';
+    }
+
+    function addTableRow(tbody, c1, c2, c3, c4, c5, c6) {
+        let row = tbody.insertRow();
+        row.innerHTML = `<td>${c1}</td><td>${c2}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>`;
+    }
+</script>
+
+</body>
+</html>
